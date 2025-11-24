@@ -1,0 +1,32 @@
+{
+  "mcpServers": {
+    "sql-review-agent": {
+      "command": "/absolute/path/to/sql-review-agent/venv/bin/python",
+      "args": [
+        "/absolute/path/to/sql-review-agent/src/server.py"
+      ],
+      "cwd": "/absolute/path/to/sql-review-agent",
+      "env": {
+        "PYTHONPATH": "/absolute/path/to/sql-review-agent/src"
+      }
+    },
+    "sql-server-mcp": {
+      "command": "...",
+      "args": [...]
+    }
+  }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+

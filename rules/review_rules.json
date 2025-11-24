@@ -1,0 +1,499 @@
+{
+  "rules": [
+    {
+      "id": "no_select_all",
+      "name": "Avoid SELECT *",
+      "enabled": true,
+      "severity": "warning",
+      "pattern": "SELECT\\s+\\*\\s+FROM",
+      "message": "Avoid using SELECT * - specify columns explicitly",
+      "description": "SELECT * can cause performance issues and break when table schema changes. Always specify the columns you need in your SELECT statements to reduce the amount of data transferred and improve performance."
+    },
+    {
+      "id": "use_schema_prefix",
+      "name": "Use Schema Prefix",
+      "enabled": true,
+      "severity": "warning",
+      "pattern": "(FROM|JOIN|UPDATE|INSERT\\s+INTO|DELETE\\s+FROM)\\s+([a-zA-Z_][a-zA-Z0-9_]*\\s+AS|[a-zA-Z_][a-zA-Z0-9_]*\\s+[a-zA-Z]|^[a-zA-Z_][a-zA-Z0-9_]*)(?!\\.[a-zA-Z_])",
+      "message": "Use schema prefix to specify the schema of the table explicitly",
+      "description": "Use the schema prefix (e.g., dbo.TableName) to specify the schema explicitly and avoid ambiguity"
+    },
+    {
+      "id": "use_top_limit",
+      "name": "Limit Result Set with TOP",
+      "enabled": true,
+      "severity": "info",
+      "pattern": "SELECT(?!.*\\bTOP\\b)(?!.*\\bLIMIT\\b).*FROM",
+      "message": "Consider using TOP or LIMIT to return only necessary rows",
+      "description": "Use TOP or LIMIT clauses to return only the necessary rows. This reduces the workload on the server and improves performance."
+    },
+    {
+      "id": "avoid_cross_join",
+      "name": "Avoid Cross Joins",
+      "enabled": true,
+      "severity": "warning",
+      "pattern": "CROSS\\s+JOIN",
+      "message": "Avoid CROSS JOINs - ensure join conditions are specific",
+      "description": "Cross joins can explode the result set and impact performance. Ensure that join conditions are specific enough to avoid unintentional cross joins."
+    },
+    {
+      "id": "use_usp_prefix",
+      "name": "Use 'usp' Prefix for Stored Procedures",
+      "enabled": true,
+      "severity": "warning",
+      "pattern": "(CREATE|ALTER)\\s+PROCEDURE\\s+(?!usp_)[a-zA-Z_][a-zA-Z0-9_]*",
+      "message": "Use 'usp' prefix for user-defined stored procedures",
+      "description": "'sp' typically denotes system-stored procedures, while 'usp' is commonly used as a prefix for user-defined stored procedures."
+    },
+    {
+      "id": "prefer_inner_join",
+      "name": "Prefer INNER JOIN over OUTER JOIN",
+      "enabled": true,
+      "severity": "info",
+      "pattern": "(LEFT|RIGHT|FULL)\\s+OUTER\\s+JOIN",
+      "message": "Consider using INNER JOIN if outer join is not necessary",
+      "description": "Prefer INNER JOINs over OUTER JOINs when possible, as they are generally more efficient."
+    },
+    {
+      "id": "avoid_functions_in_where",
+      "name": "Avoid Functions in WHERE Clause",
+      "enabled": true,
+      "severity": "warning",
+      "pattern": "WHERE\\s+.*\\b(YEAR|MONTH|DAY|DATEPART|DATENAME|CONVERT|CAST|SUBSTRING|LEFT|RIGHT|LEN|LOWER|UPPER|TRIM|LTRIM|RTRIM|ISNULL|COALESCE|GETDATE|GETUTCDATE)\\s*\\(",
+      "message": "Functions in WHERE clause can prevent index usage",
+      "description": "Functions in the WHERE clause can prevent index usage. Rewrite queries to avoid this where possible."
+    },
+    {
+      "id": "use_set_nocount_on",
+      "name": "Use SET NOCOUNT ON",
+      "enabled": true,
+      "severity": "info",
+      "pattern": "(CREATE|ALTER)\\s+PROCEDURE.*?(?!SET\\s+NOCOUNT\\s+ON)",
+      "message": "Use SET NOCOUNT ON in stored procedures",
+      "description": "Use SET NOCOUNT ON in stored procedures to prevent the sending of DONE_IN_PROC messages, reducing network traffic."
+    },
+    {
+      "id": "prefer_exists_over_in",
+      "name": "Use EXISTS Instead of IN",
+      "enabled": true,
+      "severity": "info",
+      "pattern": "\\bIN\\s*\\(\\s*SELECT",
+      "message": "Consider using EXISTS instead of IN for existence checks",
+      "description": "When checking for existence, use EXISTS instead of IN, as it can be more efficient."
+    },
+    {
+      "id": "avoid_cursors",
+      "name": "Avoid Cursors",
+      "enabled": true,
+      "severity": "warning",
+      "pattern": "(DECLARE|OPEN|FETCH|CLOSE|DEALLOCATE)\\s+.*CURSOR",
+      "message": "Avoid cursors - use set-based operations instead",
+      "description": "Use set-based operations instead of cursors. Cursors can be very slow because they process rows one at a time."
+    },
+    {
+      "id": "parameterize_dynamic_sql",
+      "name": "Parameterize Dynamic SQL",
+      "enabled": true,
+      "severity": "error",
+      "pattern": "EXEC\\s*\\(|EXECUTE\\s*\\(|sp_executesql.*\\+.*['\"]",
+      "message": "Ensure dynamic SQL is parameterized to prevent SQL injection",
+      "description": "Use dynamic SQL cautiously. Ensure inputs are parameterized to prevent SQL injection and optimize execution plans."
+    },
+    {
+      "id": "avoid_or_in_where",
+      "name": "Avoid OR in WHERE Clause",
+      "enabled": true,
+      "severity": "info",
+      "pattern": "WHERE\\s+.*\\bOR\\b.*(?!AND)",
+      "message": "Consider using UNION ALL instead of OR conditions",
+      "description": "Use UNION ALL instead of OR conditions when possible, as OR conditions can prevent the use of indexes and result in full table scans."
+    },
+    {
+      "id": "use_distinct_sparingly",
+      "name": "Minimize Use of DISTINCT",
+      "enabled": true,
+      "severity": "info",
+      "pattern": "SELECT\\s+DISTINCT",
+      "message": "Only use DISTINCT when necessary",
+      "description": "Only use DISTINCT when necessary, as it can add extra processing overhead."
+    },
+    {
+      "id": "prefer_union_all",
+      "name": "Use UNION ALL Instead of UNION",
+      "enabled": true,
+      "severity": "info",
+      "pattern": "\\bUNION\\s+(?!ALL)",
+      "message": "Consider using UNION ALL instead of UNION when duplicates are not a concern",
+      "description": "Use UNION ALL instead of UNION when possible, as UNION requires additional processing to remove duplicates."
+    },
+    {
+      "id": "avoid_scalar_functions_in_select",
+      "name": "Avoid Scalar Functions in SELECT",
+      "enabled": true,
+      "severity": "warning",
+      "pattern": "SELECT\\s+.*\\b(YEAR|MONTH|DAY|DATEPART|DATENAME|CONVERT|CAST|SUBSTRING|LEFT|RIGHT|LEN|LOWER|UPPER|TRIM|LTRIM|RTRIM|ISNULL|COALESCE|GETDATE|GETUTCDATE)\\s*\\(",
+      "message": "Scalar functions in SELECT clause can be a performance bottleneck",
+      "description": "Scalar functions in the SELECT clause can be a performance bottleneck. Consider alternatives like CROSS APPLY."
+    },
+    {
+      "id": "avoid_large_in_lists",
+      "name": "Avoid Large IN Lists",
+      "enabled": true,
+      "severity": "info",
+      "pattern": "\\bIN\\s*\\([^)]{200,}\\)",
+      "message": "Replace large IN lists with joins or temporary tables",
+      "description": "Replace large IN lists with joins or temporary tables to improve query performance."
+    },
+    {
+      "id": "prefer_stored_procedures",
+      "name": "Prefer Stored Procedures over Ad-Hoc Queries",
+      "enabled": true,
+      "severity": "info",
+      "pattern": "^(?!CREATE|ALTER|DROP|EXEC|EXECUTE).*SELECT|INSERT|UPDATE|DELETE",
+      "message": "Consider using stored procedures instead of ad-hoc queries",
+      "description": "Use stored procedures instead of 'ad-hoc' queries to enhance performance through precompilation and execution plan reuse."
+    },
+    {
+      "id": "use_try_catch",
+      "name": "Use TRY...CATCH for Error Handling",
+      "enabled": true,
+      "severity": "info",
+      "pattern": "(CREATE|ALTER)\\s+(PROCEDURE|FUNCTION|TRIGGER).*?(?!BEGIN\\s+TRY)",
+      "message": "Consider using TRY...CATCH blocks for error handling",
+      "description": "Use TRY...CATCH blocks to handle errors gracefully within your T-SQL code. This allows you to capture and respond to errors without stopping the execution of the entire batch."
+    },
+    {
+      "id": "use_set_xact_abort",
+      "name": "Use SET XACT_ABORT ON",
+      "enabled": true,
+      "severity": "warning",
+      "pattern": "(CREATE|ALTER)\\s+(PROCEDURE|FUNCTION|TRIGGER).*?(?!SET\\s+XACT_ABORT\\s+ON)",
+      "message": "Set XACT_ABORT ON to automatically roll back transactions on error",
+      "description": "Set XACT_ABORT ON to automatically roll back the transaction if an error occurs within the transaction scope, ensuring consistency."
+    },
+    {
+      "id": "avoid_index_hints",
+      "name": "Avoid Index Hints",
+      "enabled": true,
+      "severity": "warning",
+      "pattern": "(WITH\\s*\\(|INDEX\\s*=|FORCE\\s+SEEK|FORCE\\s+SCAN)",
+      "message": "Avoid using index hints unless necessary",
+      "description": "Only use index hints when necessary, as they can prevent the query optimizer from choosing the most efficient execution plan."
+    },
+    {
+      "id": "use_window_functions_efficiently",
+      "name": "Use Window Functions Efficiently",
+      "enabled": true,
+      "severity": "info",
+      "pattern": "(ROW_NUMBER|RANK|DENSE_RANK|NTILE|LAG|LEAD|FIRST_VALUE|LAST_VALUE|SUM|AVG|COUNT|MIN|MAX)\\s*\\(.*\\)\\s+OVER",
+      "message": "Ensure window functions are used efficiently",
+      "description": "Window functions can be powerful but should be used efficiently to avoid performance issues."
+    },
+    {
+      "id": "no_drop_table",
+      "name": "No DROP TABLE",
+      "enabled": true,
+      "severity": "error",
+      "pattern": "DROP\\s+TABLE",
+      "message": "DROP TABLE statements are not allowed",
+      "description": "Prevents accidental table deletion"
+    },
+    {
+      "id": "no_truncate",
+      "name": "No TRUNCATE",
+      "enabled": true,
+      "severity": "error",
+      "pattern": "TRUNCATE\\s+TABLE",
+      "message": "TRUNCATE TABLE statements are not allowed",
+      "description": "Prevents accidental data deletion"
+    },
+    {
+      "id": "require_where_for_update_delete",
+      "name": "Require WHERE clause for UPDATE/DELETE",
+      "enabled": true,
+      "severity": "error",
+      "pattern": "(UPDATE|DELETE)\\s+.*?\\s+(SET|FROM)?\\s*(?!WHERE)",
+      "message": "UPDATE and DELETE statements must include a WHERE clause",
+      "description": "Prevents accidental updates/deletes of all rows. Filter early to reduce the amount of data processed."
+    },
+    {
+      "id": "no_hardcoded_passwords",
+      "name": "No Hardcoded Passwords",
+      "enabled": true,
+      "severity": "error",
+      "pattern": "(password|pwd|pass)\\s*=\\s*['\"][^'\"]+['\"]",
+      "message": "Hardcoded passwords are not allowed",
+      "description": "Security best practice - avoid hardcoded credentials"
+    },
+    {
+      "id": "check_reserved_keywords",
+      "name": "Avoid Reserved Keywords",
+      "enabled": true,
+      "severity": "warning",
+      "pattern": "\\b(SELECT|INSERT|UPDATE|DELETE|CREATE|ALTER|DROP|TABLE|VIEW|PROCEDURE|FUNCTION|TRIGGER|INDEX|DATABASE|SCHEMA|USER|ROLE|LOGIN|TRANSACTION|COMMIT|ROLLBACK|BEGIN|END|IF|ELSE|WHILE|FOR|CURSOR|DECLARE|SET|EXEC|EXECUTE|GO|USE|FROM|WHERE|JOIN|INNER|OUTER|LEFT|RIGHT|FULL|CROSS|ON|GROUP|BY|ORDER|HAVING|DISTINCT|TOP|UNION|ALL|INTERSECT|EXCEPT|WITH|AS|IN|EXISTS|LIKE|BETWEEN|IS|NULL|NOT|AND|OR|CASE|WHEN|THEN|ELSE|CAST|CONVERT|GETDATE|GETUTCDATE|YEAR|MONTH|DAY|DATEPART|DATENAME|SUM|AVG|COUNT|MIN|MAX|ROW_NUMBER|RANK|DENSE_RANK|NTILE|LAG|LEAD|FIRST_VALUE|LAST_VALUE|OVER|PARTITION|BY|ORDER|BY|ASC|DESC|OFFSET|FETCH|NEXT|ONLY|FOR|XML|PATH|ROOT|AUTO|EXPLICIT|RAW|ELEMENTS|BINARY|BASE64|TYPE|XMLSCHEMA|NOCOUNT|XACT_ABORT|ARITHABORT|ARITHIGNORE|ANSI_NULLS|ANSI_PADDING|ANSI_WARNINGS|CONCAT_NULL_YIELDS_NULL|QUOTED_IDENTIFIER|NUMERIC_ROUNDABORT|CURSOR_CLOSE_ON_COMMIT|IMPLICIT_TRANSACTIONS|REMOTE_PROC_TRANSACTIONS)\\s*=",
+      "message": "Avoid using SQL Server reserved keywords as object names",
+      "description": "Steer clear of SQL Server reserved keywords when naming objects to prevent conflicts and errors."
+    },
+    {
+      "id": "use_appropriate_data_types",
+      "name": "Use Appropriate Data Types",
+      "enabled": true,
+      "severity": "info",
+      "pattern": "(VARCHAR|NVARCHAR|CHAR|NCHAR)\\s*\\(MAX\\)",
+      "message": "Consider using specific size instead of MAX when possible",
+      "description": "Select the most suitable data type for the variable based on the type of data it will hold. Avoid using larger data types than necessary."
+    },
+    {
+      "id": "use_table_variables_for_small_data",
+      "name": "Use Table Variables for Small Data Sets",
+      "enabled": true,
+      "severity": "info",
+      "pattern": "DECLARE\\s+@[a-zA-Z_][a-zA-Z0-9_]*\\s+TABLE",
+      "message": "Table variables are suitable for small data sets",
+      "description": "Use temp tables for large data sets and table variables for smaller data sets. Temp tables can benefit from indexing, while table variables cannot."
+    },
+    {
+      "id": "use_temp_tables_for_large_data",
+      "name": "Consider Temp Tables for Large Data Sets",
+      "enabled": true,
+      "severity": "info",
+      "pattern": "CREATE\\s+TABLE\\s+#[a-zA-Z_][a-zA-Z0-9_]*",
+      "message": "Temp tables can benefit from indexing for large data sets",
+      "description": "Use temp tables for large data sets and table variables for smaller data sets. Temp tables can benefit from indexing, while table variables cannot."
+    },
+    {
+      "id": "optimize_join_order",
+      "name": "Optimize JOIN Order",
+      "enabled": true,
+      "severity": "info",
+      "pattern": "(FROM|JOIN).*JOIN.*JOIN",
+      "message": "Place the table with the smallest result set first in the join order",
+      "description": "Place the table with the smallest result set first in the join order to optimize performance."
+    },
+    {
+      "id": "keep_transactions_short",
+      "name": "Keep Transactions Short",
+      "enabled": true,
+      "severity": "warning",
+      "pattern": "BEGIN\\s+TRANSACTION",
+      "message": "Keep transactions as short as possible",
+      "description": "Long-running transactions can lead to increased locking and blocking. Keep transactions as short as possible."
+    },
+    {
+      "id": "handle_transaction_errors",
+      "name": "Handle Transaction Errors",
+      "enabled": true,
+      "severity": "warning",
+      "pattern": "BEGIN\\s+TRANSACTION.*(?!ROLLBACK|COMMIT)",
+      "message": "Ensure transactions have proper error handling with ROLLBACK",
+      "description": "When using transactions, ensure that errors within a transaction are handled correctly to maintain data consistency. Rollback the transaction in case of errors."
+    },
+    {
+      "id": "avoid_implicit_conversions",
+      "name": "Avoid Implicit Conversions",
+      "enabled": true,
+      "severity": "warning",
+      "pattern": "WHERE\\s+.*=\\s*['\"].*['\"]|WHERE\\s+.*['\"].*['\"]\\s*=",
+      "message": "Ensure data types match to avoid implicit conversions",
+      "description": "Ensure data types match to avoid implicit conversions, which can prevent index usage."
+    },
+    {
+      "id": "use_columnstore_indexes",
+      "name": "Consider Columnstore Indexes",
+      "enabled": true,
+      "severity": "info",
+      "pattern": "CREATE\\s+(CLUSTERED|NONCLUSTERED)?\\s*INDEX.*(?!COLUMNSTORE)",
+      "message": "Consider columnstore indexes for data warehousing scenarios",
+      "description": "Use columnstore indexes for data warehousing scenarios to improve query performance on large datasets."
+    },
+    {
+      "id": "use_indexed_views",
+      "name": "Consider Indexed Views",
+      "enabled": true,
+      "severity": "info",
+      "pattern": "CREATE\\s+VIEW.*(?!WITH\\s+SCHEMABINDING)",
+      "message": "Consider using indexed views for complex queries with aggregations",
+      "description": "Consider using indexed views to improve performance for complex queries with aggregations and joins."
+    },
+    {
+      "id": "optimize_subqueries",
+      "name": "Optimize Subqueries",
+      "enabled": true,
+      "severity": "info",
+      "pattern": "\\(\\s*SELECT.*FROM.*WHERE.*\\)",
+      "message": "Consider converting subqueries to JOINs when possible",
+      "description": "Ensure subqueries are efficient. In some cases, converting subqueries to JOINs can improve performance."
+    },
+    {
+      "id": "use_derived_tables_ctes_wisely",
+      "name": "Use CTEs and Derived Tables Wisely",
+      "enabled": true,
+      "severity": "info",
+      "pattern": "WITH\\s+[a-zA-Z_][a-zA-Z0-9_]*\\s+AS",
+      "message": "CTEs can improve readability but consider performance impact",
+      "description": "Common Table Expressions (CTEs) and derived tables can improve readability but can also impact performance if not used wisely."
+    },
+    {
+      "id": "use_tablesample_for_large_datasets",
+      "name": "Consider TABLESAMPLE for Large Data Sets",
+      "enabled": true,
+      "severity": "info",
+      "pattern": "FROM\\s+[a-zA-Z_][a-zA-Z0-9_.]*\\s+(?!TABLESAMPLE)",
+      "message": "Consider using TABLESAMPLE when approximate results are acceptable",
+      "description": "Use TABLESAMPLE for large data sets when approximate results are acceptable, reducing query execution time."
+    },
+    {
+      "id": "parameterize_queries",
+      "name": "Parameterize Queries",
+      "enabled": true,
+      "severity": "warning",
+      "pattern": "(SELECT|INSERT|UPDATE|DELETE).*['\"][^'\"]*['\"].*(WHERE|SET|VALUES)",
+      "message": "Use parameterized queries to promote execution plan reuse",
+      "description": "Ensure parameterized queries to promote execution plan reuse, which can improve performance."
+    },
+    {
+      "id": "review_execution_plans",
+      "name": "Review Execution Plans",
+      "enabled": true,
+      "severity": "info",
+      "pattern": "^(?!SET\\s+SHOWPLAN|SET\\s+STATISTICS)",
+      "message": "Regularly analyze execution plans to identify performance bottlenecks",
+      "description": "Regularly analyze execution plans to identify performance bottlenecks and understand how SQL Server executes your queries."
+    },
+    {
+      "id": "create_proper_indexes",
+      "name": "Create Proper Indexes",
+      "enabled": true,
+      "severity": "info",
+      "pattern": "(WHERE|JOIN|ORDER\\s+BY).*\\b[a-zA-Z_][a-zA-Z0-9_]*\\b",
+      "message": "Ensure indexes exist on columns used in WHERE, JOIN, and ORDER BY clauses",
+      "description": "Create indexes on columns used in WHERE clauses, JOIN conditions, and ORDER BY clauses to improve query performance."
+    },
+    {
+      "id": "avoid_over_indexing",
+      "name": "Avoid Over-Indexing",
+      "enabled": true,
+      "severity": "info",
+      "pattern": "CREATE\\s+INDEX",
+      "message": "Balance the number of indexes to optimize both read and write performance",
+      "description": "While indexes improve read performance, they can slow down write operations. Balance the number of indexes to optimize both read and write performance."
+    },
+    {
+      "id": "use_appropriate_isolation_levels",
+      "name": "Use Appropriate Isolation Levels",
+      "enabled": true,
+      "severity": "info",
+      "pattern": "SET\\s+TRANSACTION\\s+ISOLATION\\s+LEVEL",
+      "message": "Choose the appropriate isolation level for your transactions",
+      "description": "Choose the appropriate isolation level for your transactions to balance between consistency and performance."
+    },
+    {
+      "id": "update_statistics",
+      "name": "Update Statistics Regularly",
+      "enabled": true,
+      "severity": "info",
+      "pattern": "UPDATE\\s+STATISTICS",
+      "message": "Regularly update statistics to ensure optimal query plans",
+      "description": "Regularly update statistics to ensure the query optimizer has the most current data distribution information."
+    },
+    {
+      "id": "use_batch_operations",
+      "name": "Batch Large Updates and Deletes",
+      "enabled": true,
+      "severity": "info",
+      "pattern": "(UPDATE|DELETE).*WHERE.*(?!TOP\\s+\\d+)",
+      "message": "For large updates or deletes, batch the operations",
+      "description": "For large updates or deletes, batch the operations to reduce locking and blocking."
+    },
+    {
+      "id": "filter_early",
+      "name": "Filter Early",
+      "enabled": true,
+      "severity": "info",
+      "pattern": "SELECT.*FROM.*WHERE",
+      "message": "Apply filters as early as possible in your queries",
+      "description": "Apply filters as early as possible in your queries to reduce the amount of data processed and improve performance."
+    },
+    {
+      "id": "use_cross_apply",
+      "name": "Consider CROSS APPLY for Scalar Functions",
+      "enabled": true,
+      "severity": "info",
+      "pattern": "SELECT.*\\b(YEAR|MONTH|DAY|DATEPART|DATENAME|CONVERT|CAST|SUBSTRING|LEFT|RIGHT|LEN|LOWER|UPPER|TRIM|LTRIM|RTRIM|ISNULL|COALESCE|GETDATE|GETUTCDATE)\\s*\\(.*\\)\\s+FROM",
+      "message": "Consider using CROSS APPLY instead of scalar functions in SELECT",
+      "description": "Scalar functions in the SELECT clause can be a performance bottleneck. Consider alternatives like CROSS APPLY."
+    },
+    {
+      "id": "group_queries_into_batches",
+      "name": "Group Multiple Queries into Batches",
+      "enabled": true,
+      "severity": "info",
+      "pattern": "^(SELECT|INSERT|UPDATE|DELETE).*;\\s*(SELECT|INSERT|UPDATE|DELETE)",
+      "message": "Group multiple queries into a single request to reduce round trips",
+      "description": "Group multiple queries into a single request to reduce round trips between the application and the database."
+    },
+    {
+      "id": "use_query_hints_sparingly",
+      "name": "Use Query Hints Sparingly",
+      "enabled": true,
+      "severity": "warning",
+      "pattern": "(OPTION\\s*\\(|WITH\\s*\\(.*HINT)",
+      "message": "Use query hints and directives sparingly and only when necessary",
+      "description": "Use query hints and directives sparingly and only when necessary to influence the optimizer for better performance."
+    },
+    {
+      "id": "optimize_data_access_patterns",
+      "name": "Optimize Data Access Patterns",
+      "enabled": true,
+      "severity": "info",
+      "pattern": "(SELECT|INSERT|UPDATE|DELETE)",
+      "message": "Ensure efficient data access patterns by minimizing reads and writes",
+      "description": "Ensure efficient data access patterns by minimizing the number of reads and writes."
+    },
+    {
+      "id": "use_parallelism_wisely",
+      "name": "Configure Parallelism Wisely",
+      "enabled": true,
+      "severity": "info",
+      "pattern": "OPTION\\s*\\(.*MAXDOP",
+      "message": "Understand and configure parallelism settings to optimize query performance",
+      "description": "Understand and configure parallelism settings to optimize query performance, especially for large queries."
+    },
+    {
+      "id": "use_partitioning",
+      "name": "Consider Table Partitioning",
+      "enabled": true,
+      "severity": "info",
+      "pattern": "CREATE\\s+TABLE.*(?!ON\\s+\\[)",
+      "message": "Consider table partitioning for large tables",
+      "description": "Use table partitioning to improve query performance on large tables by enabling more efficient scans and index operations."
+    },
+    {
+      "id": "optimize_heavy_aggregations",
+      "name": "Optimize Heavy Aggregations",
+      "enabled": true,
+      "severity": "info",
+      "pattern": "(GROUP\\s+BY|SUM|AVG|COUNT|MIN|MAX).*(GROUP\\s+BY|SUM|AVG|COUNT|MIN|MAX)",
+      "message": "Optimize queries with heavy aggregations using appropriate indexes",
+      "description": "Optimize queries with heavy aggregations by using appropriate indexes and considering pre-aggregated data."
+    },
+    {
+      "id": "filter_redundant_data",
+      "name": "Filter Redundant Data",
+      "enabled": true,
+      "severity": "info",
+      "pattern": "SELECT.*FROM",
+      "message": "Remove or filter out redundant and unnecessary data in your queries",
+      "description": "Remove or filter out redundant and unnecessary data in your queries to streamline processing."
+    },
+    {
+      "id": "review_and_refactor",
+      "name": "Review and Refactor Code",
+      "enabled": true,
+      "severity": "info",
+      "pattern": ".*",
+      "message": "Regularly review and refactor SQL code to ensure it adheres to best practices",
+      "description": "Regularly review and refactor SQL code to ensure it adheres to best practices and optimizations."
+    }
+  ]
+}
